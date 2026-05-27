@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Elite Cars - Rental Inventory</title>
+  <style>
+    /* Reset and base */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      color: white;
+      background: url('rental-bg.jpg') no-repeat center center/cover;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Overlay for dark luxury look */
+    .overlay {
+      background: rgba(0, 0, 0, 0.7);
+      min-height: 100vh;
+      backdrop-filter: blur(5px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      padding: 1.5rem;
+      background: rgba(255, 215, 0, 0.1);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      position: relative;
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+      color: #FFD700;
+      letter-spacing: 2px;
+      text-shadow: 2px 2px 8px black;
+      animation: fadeInDown 1.5s ease;
+    }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Navigation */
+    nav ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 10px;
+    }
+
+    nav ul li {
+      display: inline-block;
+      margin: 0 15px;
+    }
+
+    nav ul li a {
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+
+    nav ul li a:hover {
+      color: #FFD700;
+      text-shadow: 0 0 10px #FFD700;
+    }
+
+    /* Logout button */
+    .logout-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: #FFD700;
+      color: black;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .logout-btn:hover {
+      background: #ffcc00;
+      transform: scale(1.05);
+    }
+
+    /* Main content */
+    main {
+      text-align: center;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 20px;
+      animation: fadeIn 2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    main h2 {
+      font-size: 2rem;
+      color: #FFD700;
+      margin-bottom: 30px;
+      text-shadow: 2px 2px 10px black;
+    }
+
+    /* Category cards */
+    .button-container {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 30px;
+    }
+
+    .category-button {
+      display: block;
+      width: 270px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding-bottom: 15px;
+      text-decoration: none;
+      color: white;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+      backdrop-filter: blur(6px);
+      transition: transform 0.3s, background 0.3s;
+    }
+
+    .category-button:hover {
+      transform: translateY(-10px);
+      background: rgba(255, 215, 0, 0.15);
+    }
+
+    .category-button img {
+      width: 100%;
+      height: 180px;
+      border-radius: 12px 12px 0 0;
+      object-fit: cover;
+    }
+
+    .category-button h3 {
+      margin-top: 10px;
+      font-size: 1.3rem;
+      color: #FFD700;
+      letter-spacing: 1px;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 15px;
+      background: rgba(0, 0, 0, 0.85);
+      color: #ccc;
+      font-size: 0.9rem;
+      border-top: 1px solid rgba(255,255,255,0.2);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      header h1 {
+        font-size: 2rem;
+      }
+
+      .category-button {
+        width: 90%;
+      }
+
+      .logout-btn {
+        top: 15px;
+        right: 15px;
+        padding: 8px 14px;
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay">
+    <header>
+      <h1>Elite Cars - Rental Inventory</h1>
+      <nav>
+        <ul>
+          <li><a href="home.html">Home</a></li>
+          <li><a href="rental.html" style="color:#FFD700;">Rental</a></li>
+          <li><a href="sales.html">Sales</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="about.html">About</a></li>
+        </ul>
+      </nav>
+
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </header>
+
+    <main>
+      <h2>Choose Your Category</h2>
+      <div class="button-container">
+        <a href="luxury-rent.html" class="category-button">
+          <img src="https://www.topgear.com/sites/default/files/news-listicle/image/2023/09/LEAD.jpg?w=1290&h=726" alt="Luxury Cars">
+          <h3>Luxury Cars</h3>
+        </a>
+
+        <a href="supercars-rent.html" class="category-button">
+          <img src="https://stimg.cardekho.com/images/carexteriorimages/630x420/Bentley/Flying-Spur/11205/1750058510734/front-left-side-47.jpg?tr=w-664" alt="Super Cars">
+          <h3>Super Cars</h3>
+        </a>
+
+        <a href="budget-rent.html" class="category-button">
+          <img src="https://www.autovista.in/assets/img/new_cars_colour_variants/new-baleno-colour-pearl-arctic-white.jpg" alt="Budget Cars">
+          <h3>Budget Cars</h3>
+        </a>
+      </div>
+    </main>
+
+    <footer>
+      <p>© 2025 Elite Cars. All rights reserved.</p>
+    </footer>
+  </div>
+
+  <script>
+    function logout() {
+      if (confirm("Are you sure you want to logout?")) {
+        window.location.href = "login.html"; // Redirect to login page
+      }
+    }
+  </script>
+</body>
+</html>

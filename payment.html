@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Car Payment - Elite Cars</title>
+<style>
+body {
+  font-family: 'Poppins', sans-serif;
+  background: #f4f4f4;
+  margin: 0;
+  padding: 0;
+}
+.payment-container {
+  max-width: 500px;
+  margin: 50px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+}
+.payment-container img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+.payment-container h2 {
+  text-align: center;
+  color: #333;
+  margin: 10px 0;
+}
+.payment-container p {
+  font-size: 1rem;
+  color: #555;
+  margin: 5px 0;
+}
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 15px;
+}
+form input, form textarea {
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+}
+form button {
+  margin-top: 10px;
+  padding: 12px;
+  background: #FFD700;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+form button:hover {
+  background: #ffcc00;
+  transform: scale(1.05);
+}
+.total-cost {
+  font-weight: 600;
+  color: #333;
+  margin-top: 10px;
+  font-size: 1.1rem;
+}
+</style>
+</head>
+<body>
+
+<div class="payment-container" id="paymentCard">
+  <h2>Loading car details...</h2>
+</div>
+
+<script>
+window.addEventListener("load", () => {
+  // 🧭 Get the selected car and transaction
+  const car = JSON.parse(localStorage.getItem("selectedSalesCar"));
+  const type = localStorage.getItem("transactionType");
+  const paymentCard = document.getElementById("paymentCard");
+
+  // 🧠 Validate data
+  if (!car || type !== "sale") {
+    alert("⚠️ No car selected! Redirecting...");
+    window.location.href = "sales.html";
+    return;
+  }
+
+  // 🧾 Render selected car details
+  paymentCard.innerHTML = `
+    <img src="${car.img || car.image}" alt="${car.name}">
+    <h2>${car.name}</h2>
+    <p><strong>Price:</strong> ₹${car.price.toLocaleString()}</p>
+    ${car.mileage ? `<p><strong>Mileage:</strong> ${car.mileage}</p>` : ""}
+    <form id="paymentForm">
+      <input type="text" id="name" placeholder="Full Name" required>
+      <textarea id="address" placeholder="Delivery Address" rows="2" required></textarea>
+      <input type="text" id="cardNumber" placeholder="Card Number (8 digits)" maxlength="8" required>
+      <input type="text" id="expiry" placeholder="Expiry MM/YY" maxlength="7" required>
+      <input type="text" id="cvv" placeholder="CVV" maxlength="3" required>
+      <p class="total-cost">Total Payable: ₹${car.price.toLocaleString()}</p>
+      <button type="submit">Pay & Confirm Purchase</button>
+    </form>
+  `;
+
+  // 🎯 Form submission
+  document.getElementById("paymentForm").addEventListener("submit", e => {
+    e.preventDefault();
+
+    const name = document.getElementById("name").value.trim();
+    const address = document.getElementById("address").value.trim();
+    const card = document.getElementById("cardNumber").value.trim();
+    const expiry = document.getElementById("expiry").value.trim();
+    const cvv = document.getElementById("cvv").value.trim();
+
+    if (!name || !address || card.length !== 8 || !expiry || cvv.length !== 3) {
+      alert("⚠️ Please fill all fields correctly.");
+      return;
+    }
+
+    // 💾 Save user data for reuse
+    localStorage.setItem("userName", name);
+    localStorage.setItem("userAddress", address);
+    localStorage.setItem("confirmationCar", JSON.stringify(car));
+    localStorage.setItem("confirmationTotal", car.price);
+
+    // 🧹 Clear temporary sales data
+    localStorage.removeItem("selectedSalesCar");
+    localStorage.removeItem("transactionType");
+
+    alert(`✅ Payment Successful!\n\nThank you ${name}!\nYour ${car.name} has been purchased for ₹${car.price.toLocaleString()}.`);
+
+    // ✅ Redirect to confirmation page
+    window.location.href = "sales-confirmation.html";
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rental Payment</title>
+<style>
+body {
+  font-family: 'Poppins', sans-serif;
+  margin: 0;
+  padding: 0;
+  background: #f4f4f4;
+}
+.payment-container {
+  max-width: 450px;
+  margin: 40px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+.payment-container img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+.payment-container h2 {
+  margin: 10px 0;
+  color: #333;
+  text-align: center;
+}
+.payment-container p {
+  margin: 5px 0;
+  font-size: 1rem;
+  color: #555;
+}
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 15px;
+}
+form input, form textarea {
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+}
+form button {
+  margin-top: 10px;
+  padding: 12px;
+  font-size: 16px;
+  background: #FFD700;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.3s;
+}
+form button:hover {
+  background: #ffcc00;
+  transform: scale(1.05);
+}
+.total-cost {
+  font-weight: 600;
+  margin-top: 5px;
+  font-size: 1.1rem;
+  color: #333;
+}
+</style>
+</head>
+<body>
+
+<div class="payment-container" id="paymentCard"></div>
+
+<script>
+// 🔹 Define all relevant keys
+const allKeys = [
+  "selectedCar", "selectedRentalCar", "selectedLuxuryRentalCar",
+  "selectedSuperRentalCar", "selectedBudgetRentalCar",
+  "selectedAdminRentalCar", "activeRentalCar"
+];
+
+// 🧹 Step 1: Check and clear stale or invalid data
+(function cleanStaleData() {
+  const txn = localStorage.getItem("transactionType");
+  const hasValidCar = allKeys.some(k => localStorage.getItem(k));
+
+  // If no transaction type or no valid car, clear stale rental data only
+  if (!txn || !hasValidCar) {
+    allKeys.forEach(k => localStorage.removeItem(k));
+    localStorage.removeItem("transactionType");
+  }
+})();
+
+// 🧩 Step 2: Identify the latest selected car
+let latestCar = null;
+for (let key of allKeys) {
+  const data = localStorage.getItem(key);
+  if (data) {
+    latestCar = JSON.parse(data);
+    localStorage.setItem("activeRentalCar", data);
+    allKeys.forEach(k => { if (k !== key) localStorage.removeItem(k); });
+    break;
+  }
+}
+
+const selectedCar = latestCar || JSON.parse(localStorage.getItem("activeRentalCar"));
+const transactionType = localStorage.getItem("transactionType");
+const paymentCard = document.getElementById("paymentCard");
+
+// 🔹 Helper functions
+function getPricePerHour(dayPrice) { return dayPrice / 24; }
+function getDiscountedPrice(pricePerHour, hours) {
+  if (hours >= 24) return pricePerHour * 0.7;
+  if (hours >= 12) return pricePerHour * 0.85;
+  if (hours >= 6)  return pricePerHour * 0.95;
+  return pricePerHour;
+}
+
+// 🧾 Step 3: Render payment form
+if (selectedCar && transactionType === "rent") {
+  const carImage = selectedCar.img || selectedCar.image;
+  const pricePerHour = getPricePerHour(selectedCar.price);
+
+  paymentCard.innerHTML = `
+    <img src="${carImage}" alt="${selectedCar.name}">
+    <h2>${selectedCar.name}</h2>
+    <p>Rental Price: ₹${pricePerHour.toFixed(2)} / hour</p>
+    ${selectedCar.mileage ? `<p>Mileage: ${selectedCar.mileage}</p>` : ""}
+    <form id="rentalForm">
+      <input type="text" id="name" placeholder="Full Name" required>
+      <textarea id="address" placeholder="Pickup Address" rows="1" required></textarea>
+      <input type="number" id="hours" placeholder="Number of Hours" min="1" required>
+      <p class="total-cost">Total Cost: ₹0.00</p>
+      <input type="text" id="cardNumber" placeholder="Card Number (8 digits)" maxlength="8" required>
+      <input type="text" id="expiry" placeholder="Expiry MM/YY" maxlength="7" required>
+      <input type="text" id="cvv" placeholder="CVV" maxlength="3" required>
+      <button type="submit">Pay & Rent</button>
+    </form>
+  `;
+
+  // Restore user details if available
+  document.getElementById("name").value = localStorage.getItem("userName") || "";
+  document.getElementById("address").value = localStorage.getItem("userAddress") || "";
+
+  // Live total cost update
+  const hoursInput = document.getElementById("hours");
+  const totalCostDisplay = paymentCard.querySelector(".total-cost");
+
+  function updateTotalCost() {
+    const hours = parseInt(hoursInput.value) || 0;
+    const discountedPrice = getDiscountedPrice(pricePerHour, hours);
+    const total = discountedPrice * hours;
+    totalCostDisplay.textContent = `Total Cost: ₹${total.toFixed(2)}`;
+  }
+  hoursInput.addEventListener("input", updateTotalCost);
+  updateTotalCost();
+
+  // Submit handler
+document.getElementById("rentalForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = document.getElementById("name").value.trim();
+  const address = document.getElementById("address").value.trim();
+  const hours = parseInt(document.getElementById("hours").value);
+  const cardNumber = document.getElementById("cardNumber").value.trim();
+  const expiry = document.getElementById("expiry").value.trim();
+  const cvv = document.getElementById("cvv").value.trim();
+
+  if (name && address && hours > 0 && cardNumber.length === 8 && expiry && cvv.length === 3) {
+    localStorage.setItem("userName", name);
+    localStorage.setItem("userAddress", address);
+
+    const pricePerHour = getPricePerHour(selectedCar.price);
+    const discountedPrice = getDiscountedPrice(pricePerHour, hours);
+    const total = discountedPrice * hours;
+
+    // ✅ Determine discount percentage
+    let discountPercent = 0;
+    if (hours >= 24) discountPercent = 30;
+    else if (hours >= 12) discountPercent = 15;
+    else if (hours >= 6) discountPercent = 5;
+
+    // ✅ Store confirmation details
+    localStorage.setItem("confirmationCar", JSON.stringify(selectedCar));
+    localStorage.setItem("confirmationTotal", total.toFixed(2));
+    localStorage.setItem("confirmationHours", hours);
+    localStorage.setItem("confirmationDiscount", discountPercent);
+
+    alert(`✅ Payment Successful!
+Your ${selectedCar.name} is rented for ${hours} hour(s).
+Total Amount: ₹${total.toFixed(2)}
+Pickup: ${address}`);
+
+    // Remove old data
+    allKeys.forEach(k => localStorage.removeItem(k));
+    localStorage.removeItem("transactionType");
+
+    // Redirect
+    window.location.href = "rental-confirmation.html";
+  } else {
+    alert("⚠️ Please fill all fields correctly.");
+  }
+});
+
+} else {
+  paymentCard.innerHTML = "<p>No rental car selected! Please go back and choose a car.</p>";
+  allKeys.forEach(k => localStorage.removeItem(k));
+  localStorage.removeItem("transactionType");
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rental Confirmation - Budget Cars</title>
+<style>
+body {
+  font-family: 'Poppins', sans-serif;
+  margin: 0;
+  padding: 0;
+  background: #f4f4f4;
+}
+.confirm-container {
+  max-width: 520px;
+  margin: 60px auto;
+  background: #fff;
+  padding: 30px;
+  border-radius: 14px;
+  box-shadow: 0 5px 18px rgba(0,0,0,0.25);
+  text-align: center;
+  transition: 0.3s;
+}
+.confirm-container:hover {
+  transform: scale(1.01);
+}
+.confirm-container img {
+  width: 100%;
+  height: 230px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+.confirm-container h2 {
+  color: #2c3e50;
+  margin-bottom: 8px;
+}
+.confirm-container p {
+  color: #555;
+  font-size: 1rem;
+  margin: 6px 0;
+}
+.confirm-container .success {
+  color: #27ae60;
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 15px;
+}
+
+/* 🔸 Summary card styling */
+.summary-box {
+  background: #fffbea;
+  border: 2px solid #FFD700;
+  border-radius: 10px;
+  padding: 18px;
+  text-align: left;
+  margin-top: 15px;
+}
+.summary-box h3 {
+  color: #333;
+  margin-bottom: 10px;
+  text-align: center;
+  border-bottom: 2px dashed #FFD700;
+  padding-bottom: 6px;
+}
+.summary-box p {
+  margin: 6px 0;
+  font-size: 1rem;
+}
+.summary-box strong {
+  color: #2c3e50;
+}
+
+/* 🔹 Button styling */
+.confirm-container button {
+  margin-top: 25px;
+  padding: 12px 20px;
+  font-size: 16px;
+  background: #FFD700;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.3s;
+}
+.confirm-container button:hover {
+  background: #ffcc00;
+  transform: scale(1.05);
+}
+</style>
+</head>
+<body>
+
+<div class="confirm-container" id="confirmationCard">
+  <h2>Loading confirmation...</h2>
+</div>
+
+<script>
+const confirmationCard = document.getElementById("confirmationCard");
+const userName = localStorage.getItem("userName") || "Customer";
+const userAddress = localStorage.getItem("userAddress") || "Not provided";
+const confirmationCar = JSON.parse(localStorage.getItem("confirmationCar"));
+const totalCost = localStorage.getItem("confirmationTotal");
+const rentalHours = localStorage.getItem("confirmationHours");
+if (confirmationCar && totalCost) {
+  confirmationCard.innerHTML = `
+    <img src="${confirmationCar.img || confirmationCar.image}" alt="${confirmationCar.name}">
+    <h2>Thank You, ${userName}!</h2>
+    <p class="success">✅ Your booking is confirmed!</p>
+
+    <div class="summary-box">
+      <h3>Rental Summary</h3>
+      <p><strong>Car Name:</strong> ${confirmationCar.name}</p>
+      <p><strong>Duration:</strong> ${rentalHours} hour(s)</p>
+      <p><strong>Total Paid:</strong> ₹${totalCost}</p>
+      <p><strong>Pickup Address:</strong> ${userAddress}</p>
+    </div>
+
+    <button onclick="goHome()">🏠 Back to Home</button>
+  `;
+
+  // ✅ Clear confirmation data
+  localStorage.removeItem("confirmationCar");
+  localStorage.removeItem("confirmationTotal");
+  localStorage.removeItem("confirmationHours");
+  localStorage.removeItem("confirmationDiscount");
+
+} else {
+  confirmationCard.innerHTML = `
+    <h2>✅ Payment Successful!</h2>
+    <p class="success">Your car rental has been confirmed.</p>
+    <p>We’ll see you soon at the pickup location!</p>
+    <button onclick="goHome()">🏠 Back to Home</button>
+  `;
+}
+
+function goHome() {
+  window.location.href = "home.html";
+}
+</script>
+
+</body>
+</html>

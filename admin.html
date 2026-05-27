@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elite Cars - Admin Dashboard</title>
+<style>
+* {margin: 0; padding: 0; box-sizing: border-box;}
+body {    
+  font-family: 'Poppins', sans-serif;
+  background: #0c1b2a;
+  color: #fff;
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 230px;
+  background: #10243e;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar h2 {
+  text-align: center;
+  margin-bottom: 30px;
+  color: #00bcd4;
+}
+
+.sidebar a {
+  text-decoration: none;
+  color: #ddd;
+  margin: 10px 0;
+  padding: 10px;
+  display: block;
+  border-radius: 8px;
+  transition: 0.3s;
+}
+
+.sidebar a:hover, .sidebar a.active {
+  background: #00bcd4;
+  color: #000;
+}
+
+/* Content area */
+.content {
+  flex: 1;
+  padding: 30px;
+  overflow-y: auto;
+}
+
+h1 {
+  color: #00bcd4;
+  margin-bottom: 20px;
+}
+
+/* Dashboard summary cards */
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.card {
+  background: #132b45;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  transition: 0.3s;
+}
+.card:hover {
+  transform: scale(1.05);
+  background: #18385e;
+}
+.card h3 {
+  color: #00bcd4;
+  margin-bottom: 10px;
+}
+.card p {
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+/* Forms & tables */
+.form-container {
+  background: #132b45;
+  padding: 20px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+input, select {
+  padding: 8px;
+  margin: 6px;
+  border-radius: 6px;
+  border: none;
+  width: 180px;
+}
+
+button {
+  background: #00bcd4;
+  color: #fff;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #0192a5;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+th, td {
+  border: 1px solid #00bcd4;
+  padding: 10px;
+  text-align: center;
+}
+
+th {
+  background: #00bcd4;
+  color: #000;
+}
+
+td img {
+  border-radius: 6px;
+}
+
+.logout {
+  margin-top: auto;
+  text-align: center;
+}
+
+.logout button {
+  background: crimson;
+  width: 100%;
+  padding: 10px;
+}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <h2>Elite Cars</h2>
+  <a href="#" class="active">Dashboard</a>
+  <a href="#rental">Manage Rentals</a>
+  <a href="#sales">Manage Sales</a>
+  <div class="logout">
+    <button id="logoutBtn">Logout</button>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="content">
+  <h1>Admin Dashboard</h1>
+
+  <!-- DASHBOARD SUMMARY -->
+  <section id="dashboardSection" class="dashboard">
+    <div class="card">
+      <h3>Rental Cars</h3>
+      <p id="rentalSummary">Budget: 0 | Luxury: 0 | Super: 0 | Total: 0</p>
+    </div>
+    <div class="card">
+      <h3>Sales Cars</h3>
+      <p id="salesSummary">Budget: 0 | Luxury: 0 | Super: 0 | Total: 0</p>
+    </div>
+    <div class="card">
+      <h3>Total Inventory</h3>
+      <p id="overallSummary">Budget: 0 | Luxury: 0 | Super: 0 | Total: 0</p>
+    </div>
+  </section>
+
+  <!-- RENTAL SECTION -->
+  <section id="rental">
+    <h2>Rental Cars Management</h2>
+    <div class="form-container">
+      <input type="text" id="rentalName" placeholder="Car Name">
+      <input type="number" id="rentalPrice" placeholder="Price/day">
+      <select id="rentalCategory">
+        <option value="Budget">Budget</option>
+        <option value="Luxury">Luxury</option>
+        <option value="Super">Super</option>
+      </select>
+      <input type="text" id="rentalImage" placeholder="Image URL">
+      <button id="addRentalBtn">Add Rental Car</button>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Price/day</th><th>Category</th><th>Image</th><th>Action</th></tr>
+      </thead>
+      <tbody id="rentalTable"></tbody>
+    </table>
+  </section>
+
+  <!-- SALES SECTION -->
+  <section id="sales">
+    <h2>Sales Cars Management</h2>
+    <div class="form-container">
+      <input type="text" id="salesName" placeholder="Car Name">
+      <input type="number" id="salesPrice" placeholder="Price (₹)">
+      <select id="salesCategory">
+        <option value="Budget">Budget</option>
+        <option value="Luxury">Luxury</option>
+        <option value="Super">Super</option>
+      </select>
+      <input type="text" id="salesImage" placeholder="Image URL">
+      <button id="addSalesBtn">Add Sales Car</button>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Price</th><th>Category</th><th>Image</th><th>Action</th></tr>
+      </thead>
+      <tbody id="salesTable"></tbody>
+    </table>
+  </section>
+</div>
+
+<script>
+// ✅ Access Control
+if (localStorage.getItem("role") !== "admin") {
+  alert("Access denied. Please login as admin.");
+  window.location.href = "login.html";
+}
+
+const rentalKey = "rentalCars";
+const salesKey = "salesCars";
+const rentalTable = document.getElementById("rentalTable");
+const salesTable = document.getElementById("salesTable");
+
+let editIndex = null;
+let editType = null;
+
+window.addEventListener("DOMContentLoaded", () => {
+  loadCars();
+  updateDashboard();
+  activateNavigation();
+});
+
+// ✅ Load & Display Cars
+function loadCars() {
+  displayCars("rental");
+  displayCars("sales");
+  updateDashboard();
+}
+
+// ✅ Add or Update Car
+function addCar(type) {
+  const name = document.getElementById(`${type}Name`).value.trim();
+  const price = document.getElementById(`${type}Price`).value.trim();
+  const category = document.getElementById(`${type}Category`).value.trim();
+  const image = document.getElementById(`${type}Image`).value.trim();
+
+  if (!name || !price || !image) {
+    alert("⚠️ Please fill all fields!");
+    return;
+  }
+
+  const key = type === "rental" ? rentalKey : salesKey;
+  let cars = JSON.parse(localStorage.getItem(key)) || [];
+
+  if (editIndex !== null && editType === type) {
+    cars[editIndex] = { name, price, category, image };
+    alert("✅ Car details updated successfully!");
+    document.getElementById(`add${capitalize(type)}Btn`).textContent = `Add ${capitalize(type)} Car`;
+    editIndex = null;
+    editType = null;
+  } else {
+    cars.push({ name, price, category, image });
+    alert("🚗 Car added successfully!");
+  }
+
+  localStorage.setItem(key, JSON.stringify(cars));
+  displayCars(type);
+  clearForm(type);
+  updateDashboard();
+}
+
+// ✅ Display Cars in Table
+function displayCars(type) {
+  const key = type === "rental" ? rentalKey : salesKey;
+  const table = type === "rental" ? rentalTable : salesTable;
+  const cars = JSON.parse(localStorage.getItem(key)) || [];
+
+  table.innerHTML = "";
+  cars.forEach((car, index) => {
+    table.innerHTML += `
+      <tr>
+        <td>${car.name}</td>
+        <td>${car.price}</td>
+        <td>${car.category}</td>
+        <td><img src="${car.image}" width="80" height="50"></td>
+        <td>
+          <button onclick="editCar('${type}', ${index})">Edit</button>
+          <button onclick="deleteCar('${type}', ${index})">Delete</button>
+        </td>
+      </tr>`;
+  });
+}
+
+// ✅ Edit Car
+function editCar(type, index) {
+  const key = type === "rental" ? rentalKey : salesKey;
+  const cars = JSON.parse(localStorage.getItem(key)) || [];
+  const car = cars[index];
+
+  document.getElementById(`${type}Name`).value = car.name;
+  document.getElementById(`${type}Price`).value = car.price;
+  document.getElementById(`${type}Category`).value = car.category;
+  document.getElementById(`${type}Image`).value = car.image;
+
+  document.getElementById(`add${capitalize(type)}Btn`).textContent = "Save Changes";
+  editIndex = index;
+  editType = type;
+}
+
+// ✅ Delete Car
+function deleteCar(type, index) {
+  const key = type === "rental" ? rentalKey : salesKey;
+  const cars = JSON.parse(localStorage.getItem(key)) || [];
+  if (confirm("Are you sure you want to delete this car?")) {
+    cars.splice(index, 1);
+    localStorage.setItem(key, JSON.stringify(cars));
+    displayCars(type);
+    updateDashboard();
+  }
+}
+
+// ✅ Dashboard Summary
+function updateDashboard() {
+  const rentals = JSON.parse(localStorage.getItem(rentalKey)) || [];
+  const sales = JSON.parse(localStorage.getItem(salesKey)) || [];
+
+  const countByCategory = (cars) => ({
+    budget: cars.filter(c => c.category === "Budget").length,
+    luxury: cars.filter(c => c.category === "Luxury").length,
+    super: cars.filter(c => c.category === "Super").length,
+    total: cars.length
+  });
+
+  const rental = countByCategory(rentals);
+  const sale = countByCategory(sales);
+  const total = {
+    budget: rental.budget + sale.budget,
+    luxury: rental.luxury + sale.luxury,
+    super: rental.super + sale.super,
+    total: rental.total + sale.total
+  };
+
+  document.getElementById("rentalSummary").textContent =
+    `Budget: ${rental.budget} | Luxury: ${rental.luxury} | Super: ${rental.super} | Total: ${rental.total}`;
+  document.getElementById("salesSummary").textContent =
+    `Budget: ${sale.budget} | Luxury: ${sale.luxury} | Super: ${sale.super} | Total: ${sale.total}`;
+  document.getElementById("overallSummary").textContent =
+    `Budget: ${total.budget} | Luxury: ${total.luxury} | Super: ${total.super} | Total: ${total.total}`;
+}
+
+// ✅ Utility Functions
+function clearForm(type) {
+  document.getElementById(`${type}Name`).value = "";
+  document.getElementById(`${type}Price`).value = "";
+  document.getElementById(`${type}Image`).value = "";
+  document.getElementById(`${type}Category`).selectedIndex = 0;
+}
+
+function capitalize(str) {
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+// ✅ Logout
+document.getElementById("logoutBtn").addEventListener("click", () => {
+  localStorage.removeItem("role");
+  alert("Logged out successfully!");
+  window.location.href = "login.html";
+});
+
+// ✅ Add Button Events
+document.getElementById("addRentalBtn").addEventListener("click", () => addCar("rental"));
+document.getElementById("addSalesBtn").addEventListener("click", () => addCar("sales"));
+
+// ✅ Sidebar Navigation
+function activateNavigation() {
+  const links = document.querySelectorAll(".sidebar a");
+  const dashboard = document.querySelector("#dashboardSection");
+  const rentalSection = document.querySelector("#rental");
+  const salesSection = document.querySelector("#sales");
+
+  // Hide rental/sales initially
+  rentalSection.style.display = "none";
+  salesSection.style.display = "none";
+  dashboard.style.display = "grid";
+
+  links.forEach(link => {
+    link.addEventListener("click", e => {
+      e.preventDefault();
+      links.forEach(l => l.classList.remove("active"));
+      link.classList.add("active");
+
+      const target = link.getAttribute("href");
+      dashboard.style.display = "none";
+      rentalSection.style.display = "none";
+      salesSection.style.display = "none";
+
+      if (target === "#rental") rentalSection.style.display = "block";
+      else if (target === "#sales") salesSection.style.display = "block";
+      else dashboard.style.display = "grid";
+    });
+  });
+}
+</script>
+</body>
+</html>
